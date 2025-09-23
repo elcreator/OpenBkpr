@@ -48,12 +48,13 @@ class Mercury extends AbstractDataSource
         $page = 0;
         do {
             $transactionsPage = $this->getTransactionsPage($period->fromDate, $period->toDate, $accountId, $page++);
+            $postedTransactions = array_filter($transactionsPage['transactions'], fn($transaction) => !empty($transaction['postedAt']));
             $result = array_merge(
                 $result,
                 array_map(fn($transaction) => Model\Mercury\Transaction::fromArray(
                     $transaction
                 )->toTransaction(),
-                    $transactionsPage['transactions'])
+                    $postedTransactions)
             );
         } while ($transactionsPage['total'] > 0);
         return $result;

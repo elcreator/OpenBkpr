@@ -13,6 +13,7 @@ use App\Model\AccountInfo;
 use App\Model\Period;
 use App\Model\Transaction;
 use App\TargetFormat;
+use App\TargetFormat\Camt053_1_02;
 use App\TargetFormat\Camt054_1_04;
 use App\TargetFormat\Csv;
 use App\TargetFormat\Json;
@@ -32,7 +33,8 @@ class StartTest extends TestCase
     private MockObject $mercuryDataSource;
     private MockObject $stripeDataSource;
     private MockObject $payPalDataSource;
-    private MockObject $camtFormat;
+    private MockObject $camt053Format;
+    private MockObject $camt054Format;
     private MockObject $csvFormat;
     private MockObject $jsonFormat;
     private MockObject $dataSourceFactory;
@@ -49,7 +51,8 @@ class StartTest extends TestCase
         $this->mercuryDataSource = $this->createMock(Mercury::class);
         $this->stripeDataSource = $this->createMock(Stripe::class);
         $this->payPalDataSource = $this->createMock(PayPal::class);
-        $this->camtFormat = $this->createMock(Camt054_1_04::class);
+        $this->camt053Format = $this->createMock(Camt053_1_02::class);
+        $this->camt054Format = $this->createMock(Camt054_1_04::class);
         $this->csvFormat = $this->createMock(Csv::class);
         $this->jsonFormat = $this->createMock(Json::class);
 
@@ -241,8 +244,50 @@ class StartTest extends TestCase
         $this->command->run();
         $this->expectOutputString('{"test":"json"}');
     }
+    public function testRun_payPal_53_Success(): void
+    {
+        $_ENV['COMPANY_NAME'] = 'Test Company';
+        $_ENV['SOURCES'] = 'PayPal';
+        $_ENV['OUTPUT_FORMATS'] = 'CAMT53';
+        $_ENV['PAYPAL_TOKEN'] = 'test_paypal_token';
+        $_ENV['PAYPAL_ACCOUNT_NUMBER'] = 'test_paypal_account_number';
+        $_ENV['PAYPAL_CURRENCY'] = 'GBP';
+        $_ENV['PAYPAL_FROM_DATE'] = '2009-11-28';
+        $_ENV['PAYPAL_TO_DATE'] = '2010-01-28';
 
-    public function testRun_payPalSuccess(): void
+        $period = $this->getStubPeriod();
+        $accountInfo = $this->getStubAccountInfo('', 'test_paypal_account_number',
+            'Test Company', 'GBP');
+        $transactions = $this->getStubTransactions();
+
+        $this->dataSourceFactory->expects($this->once())
+            ->method('createPayPal')
+            ->willReturn($this->payPalDataSource);
+
+        $this->targetFormatFactory->expects($this->once())
+            ->method('create')
+            ->willReturn($this->camt053Format);
+
+        $this->payPalDataSource->expects($this->once())
+            ->method('getTransactions')
+            ->with(
+                $this->callback(function (Period $argPeriod) use ($period): bool {
+                    return $argPeriod->fromDate->format('Y-m-d') === $period->fromDate->format('Y-m-d')
+                        && $argPeriod->toDate->format('Y-m-d') === $period->toDate->format('Y-m-d');
+                })
+            )
+            ->willReturn($transactions);
+
+        $this->camt053Format->expects($this->once())
+            ->method('generateFromTransactions')
+            ->with($transactions, $accountInfo, $period)
+            ->willReturn('<camt></camt>');
+
+        $this->command->run();
+        $this->expectOutputString('<camt></camt>');
+    }
+
+    public function testRun_payPal_54_Success(): void
     {
         $_ENV['COMPANY_NAME'] = 'Test Company';
         $_ENV['SOURCES'] = 'PayPal';
@@ -264,7 +309,7 @@ class StartTest extends TestCase
 
         $this->targetFormatFactory->expects($this->once())
             ->method('create')
-            ->willReturn($this->camtFormat);
+            ->willReturn($this->camt054Format);
 
         $this->payPalDataSource->expects($this->once())
             ->method('getTransactions')
@@ -276,7 +321,7 @@ class StartTest extends TestCase
             )
             ->willReturn($transactions);
 
-        $this->camtFormat->expects($this->once())
+        $this->camt054Format->expects($this->once())
             ->method('generateFromTransactions')
             ->with($transactions, $accountInfo, $period)
             ->willReturn('<camt></camt>');
@@ -379,13 +424,13 @@ class StartTest extends TestCase
         $this->targetFormatFactory->expects($this->once())
             ->method('create')
             ->with('CAMT54')
-            ->willReturn($this->camtFormat);
+            ->willReturn($this->camt054Format);
 
         $this->payPalDataSource->expects($this->once())
             ->method('getTransactions')
             ->willReturn([]);
 
-        $this->camtFormat->expects($this->once())
+        $this->camt054Format->expects($this->once())
             ->method('generateFromTransactions')
             ->willReturn(false);
 

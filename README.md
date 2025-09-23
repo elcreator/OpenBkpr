@@ -1,29 +1,32 @@
 # OpenBkpr
-Solution to automate bookkeeping tasks such as exporting transactions from bank API to CAMT054, JSON or CSV.
+Solution to automate bookkeeping tasks such as exporting transactions from bank API to CAMT053, CAMT054, JSON or CSV.
 
 All banking systems have different output formats while integrations with many of bookkeeping software are not always
 free if exists at all.
 
 This solution aims to eliminate manual work of matching different CSV schemas, which often leads to errors.
 It extracts all transactions for a given period and saves them in logically named files using the industry standard
-ISO20022 (camt054.xml), CSV for wide support of accounting systems and JSON - for further integrations if needed.
+ISO20022 (camt053.xml, camt054.xml), CSV for wide support of accounting systems and JSON - for further integrations if needed.
 
 ## Supported data sources
 Mercury bank, Stripe, PayPal
 
 ## Supported output formats
-Camt.054.001.04, JSON, CSV
+Camt.053.001.02, Camt.054.001.04, JSON, CSV
 
 Example output with default settings and connected Stripe, Mercury and PayPal:
 
 ```
 user@pc:~/openbkpr$ bin/ob.sh
+Successfully saved to Stripe_2024-11-13-2025-01-13.camt053.xml!
 Successfully saved to Stripe_2024-11-13-2025-01-13.camt054.xml!
 Successfully saved to Stripe_2024-11-13-2025-01-13.json!
 Successfully saved to Stripe_2024-11-13-2025-01-13.csv!
+Successfully saved to Mercury_2024-01-01-2024-12-31.camt053.xml!
 Successfully saved to Mercury_2024-01-01-2024-12-31.camt054.xml!
 Successfully saved to Mercury_2024-01-01-2024-12-31.json!
 Successfully saved to Mercury_2024-01-01-2024-12-31.csv!
+Successfully saved to PayPal_2024-01-01-2024-12-31.camt053.xml!
 Successfully saved to PayPal_2024-01-01-2024-12-31.camt054.xml!
 Successfully saved to PayPal_2024-01-01-2024-12-31.json!
 Successfully saved to PayPal_2024-01-01-2024-12-31.csv!
