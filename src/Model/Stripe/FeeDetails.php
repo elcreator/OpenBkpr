@@ -26,7 +26,7 @@ readonly class FeeDetails
         return new self(
             amount: $data['amount'],
             application: $data['application'] ?? null,
-            currency: $data['currency'],
+            currency: strtoupper($data['currency']),
             description: $data['description'] ?? null,
             type: FeeDetailsType::from($data['type'])
         );

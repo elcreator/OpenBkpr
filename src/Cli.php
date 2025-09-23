@@ -56,7 +56,7 @@ class Cli extends CliApplication
      */
     public function addSettersCustom(
         \ReflectionClass $class,
-        callable $filter = null,
+        ?callable $filter = null,
         array $options = [self::OPT_REQUIRED_ALL => false]
     ): void {
         foreach (

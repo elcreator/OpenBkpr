@@ -102,10 +102,31 @@ readonly class Transaction
         return new \App\Model\Transaction(
             $this->id,
             $this->amount,
+            $this->getCurrency(),
             $this->postedAt,
             $this->createdAt,
             $this->counterpartyName,
             $this->note
         );
+    }
+
+    private function getCurrency(): string
+    {
+        $currency = null;
+        if ($this->currencyExchangeInfo) {
+            if ($this->currencyExchangeInfo->convertedFromAmount === $this->amount) {
+                $currency = $this->currencyExchangeInfo->convertedFromCurrency;
+            } else if ($this->currencyExchangeInfo->convertedToAmount === $this->amount) {
+                $currency = $this->currencyExchangeInfo->convertedToCurrency;
+            } else {
+                throw new \UnexpectedValueException('Currency mismatch in transaction ' . $this->id);
+            }
+        } else {
+            $currency = $_ENV['MERCURY_CURRENCY'];
+        }
+        if (is_null($currency)) {
+            throw new \UnexpectedValueException('Cannot detect currency for transaction ' . $this->id);
+        }
+        return $currency;
     }
 }

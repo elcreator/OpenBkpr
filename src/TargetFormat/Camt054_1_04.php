@@ -122,7 +122,7 @@ class Camt054_1_04 extends AbstractTargetFormat
         }
 
         // Add currency
-        $acct->appendChild($this->xmlDoc->createElement('Ccy', 'USD'));
+        $acct->appendChild($this->xmlDoc->createElement('Ccy', $accountInfo->currency));
 
         // Add owner information
         $owner = $this->xmlDoc->createElement('Ownr');
@@ -140,7 +140,7 @@ class Camt054_1_04 extends AbstractTargetFormat
 
         // Amount
         $amt = $this->xmlDoc->createElement('Amt', (string)abs($transaction->amount));
-        $amt->setAttribute('Ccy', 'USD');
+        $amt->setAttribute('Ccy', $transaction->currency);
         $entry->appendChild($amt);
 
         // Credit/Debit indicator
@@ -224,7 +224,7 @@ class Camt054_1_04 extends AbstractTargetFormat
 
         // Amount Details
         $amt = $this->xmlDoc->createElement('Amt', (string)abs($transaction->amount));
-        $amt->setAttribute('Ccy', 'USD');
+        $amt->setAttribute('Ccy', $transaction->currency);
         $txDtls->appendChild($amt);
 
         // Credit/Debit Indicator

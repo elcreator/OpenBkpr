@@ -70,6 +70,7 @@ readonly class Transaction
         return new \App\Model\Transaction(
             $this->transactionId,
             $this->transactionAmount->value,
+            $this->transactionAmount->currencyCode,
             $this->transactionInitiationDate,
             $this->transactionUpdatedDate,
             $this->paypalAccountId ?? 'PayPal',

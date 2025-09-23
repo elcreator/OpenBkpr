@@ -473,7 +473,7 @@ class StartTest extends TestCase
         $dataSourceFactory->method('createMercury')->willReturn($mercuryDataSource);
         $targetFormatFactory->method('create')->willReturn($csvFormat);
         $mercuryDataSource->method('getTransactions')->willReturn([
-            new Transaction('test', 123, new DateTimeImmutable(), new DateTimeImmutable(), 'Test', '')
+            new Transaction('test', 123, 'USD', new DateTimeImmutable(), new DateTimeImmutable(), 'Test', '')
         ]);
         $csvFormat->method('generateFromTransactions')->willReturn('test_csv_output');
         $csvFormat->method('getExtension')->willReturn('csv');
@@ -808,6 +808,7 @@ class StartTest extends TestCase
             new Transaction(
                 'test',
                 123,
+                'USD',
                 $this->stubCreatedAt,
                 $this->stubPostedAt,
                 'Test',

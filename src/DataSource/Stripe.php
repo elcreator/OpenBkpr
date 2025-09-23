@@ -46,6 +46,7 @@ class Stripe extends AbstractDataSource
      */
     public function getTransactions(Model\Period $period): array
     {
+        /** @var \App\Model\Transaction[] $result */
         $result = [];
         do {
             $transactionsPage = $this->getTransactionsPage();
@@ -56,8 +57,11 @@ class Stripe extends AbstractDataSource
                 )->toTransaction(),
                     $transactionsPage['data'])
             );
+            if (count($result) > 0 && $result[count($result) - 1]->postedAt < $period->fromDate) {
+                break;
+            }
         } while ($transactionsPage['has_more'] === true);
-        return $result;
+        return array_filter($result, fn($transaction) => $transaction->postedAt >= $period->fromDate);
     }
 
     /**

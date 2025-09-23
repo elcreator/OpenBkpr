@@ -36,7 +36,7 @@ readonly class BalanceTransaction
             amount: $data['amount'],
             availableOn: new \DateTimeImmutable('@' . $data['available_on']),
             created: new \DateTimeImmutable('@' . $data['created']),
-            currency: $data['currency'],
+            currency: strtoupper($data['currency']),
             description: $data['description'] ?? null,
             fee: $data['fee'],
             feeDetails: array_map(fn(array $feeDetails) => FeeDetails::fromArray($feeDetails), $data['fee_details']),
@@ -50,7 +50,7 @@ readonly class BalanceTransaction
     public function toTransaction(): Transaction
     {
         return new \App\Model\Transaction(
-            $this->id, $this->amount / 100, $this->availableOn, $this->created,
+            $this->id, $this->amount / 100, $this->currency, $this->availableOn, $this->created,
             $this->source, $this->description
         );
     }
